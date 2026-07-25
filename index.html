@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <title>Roblox Admin Panel</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
+
+      :root {
+        --roblox-blue: #1A6CF8;
+        --roblox-dark: #20242D;
+        --roblox-gray: #353B45;
+        --roblox-light: #E5E9F2;
+        --roblox-accent: #57A1F8;
+      }
+
+      body {
+        font-family: 'Nunito', sans-serif;
+        background-color: var(--roblox-dark);
+        color: var(--roblox-light);
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+      }
+
+      h1 {
+        color: var(--roblox-accent);
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        margin-bottom: 10px;
+      }
+
+      .score-box {
+        font-size: 64px;
+        font-weight: 700;
+        color: white;
+        background: var(--roblox-gray);
+        padding: 15px 30px;
+        border-radius: 8px;
+        display: inline-block;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        border: 2px solid var(--roblox-light);
+        margin-top: 10px;
+      }
+
+      /* Кнопка админ-панели */
+      #adminBtn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(180deg, var(--roblox-blue), #0E4CBB);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        box-shadow: 0 4px 10px rgba(26, 108, 248, 0.4);
+        z-index: 1000;
+        transition: transform 0.1s, box-shadow 0.2s;
+      }
+      #adminBtn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(26, 108, 248, 0.6);
+      }
+      #adminBtn:active {
+        transform: scale(0.98);
+      }
+
+      /* Модальное окно (стиль Roblox) */
+      #passwordModal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 340px;
+        padding: 25px;
+        background: var(--roblox-gray);
+        border: 2px solid var(--roblox-light);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        z-index: 1100;
+        text-align: center;
+      }
+      #passwordModal.visible {
+        display: block;
+      }
+
+      input {
+        padding: 12px;
+        font-size: 16px;
+        width: 260px;
+        margin-bottom: 15px;
+        background: #141821;
+        color: white;
+        border: 1px solid #4a5261;
+        border-radius: 6px;
+      }
+      input:focus {
+        outline: none;
+        border-color: var(--roblox-blue);
+      }
+
+      button {
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        border-radius: 6px;
+        font-family: 'Nunito', sans-serif;
+      }
+      .btn-primary {
+        background: linear-gradient(180deg, var(--roblox-blue), #0E4CBB);
+        color: white;
+        box-shadow: 0 4px 8px rgba(26, 108, 248, 0.3);
+      }
+      .btn-primary:hover {
+        background: var(--roblox-accent);
+      }
+      .btn-danger {
+        background: #A80000;
+        color: white;
+        margin-left: 10px;
+      }
+      .btn-danger:hover {
+        background: #C40000;
+      }
+
+      /* Меню изменения баллов */
+      #editMenu {
+        display: none;
+        margin-top: 30px;
+        padding: 25px;
+        background: var(--roblox-gray);
+        border: 2px solid var(--roblox-light);
+        border-radius: 10px;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      #editMenu.visible {
+        display: block;
+      }
+
+      #message {
+        margin-top: 15px;
+        font-weight: 700;
+        min-height: 24px;
+      }
+      .success { color: #43B581; }
+      .error { color: #F54555; }
+
+      p {
+        color: #B0B7C4;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Баллы игрока</h1>
+
+    <div class="score-box" id="scoreDisplay">100</div>
+
+    <!-- Кнопка админ-панели -->
+    <button id="adminBtn" onclick="openPasswordModal()">Админ‑панель</button>
+
+    <!-- Модальное окно для пароля -->
+    <div id="passwordModal">
+      <h3 style="color:white; margin:0 0 15px 0;">Введи пароль</h3>
+      <input type="password" id="passwordInput" placeholder="Пароль">
+      <br>
+      <button class="btn-primary" onclick="checkPassword()">Войти</button>
+      <button class="btn-danger" onclick="closePasswordModal()">Отмена</button>
+      <p id="modalMessage" style="margin-top:15px; color:#F54555;"></p>
+    </div>
+
+    <!-- Меню изменения баллов -->
+    <div id="editMenu">
+      <h3 style="color:white; margin:0 0 15px 0;">Изменить баллы</h3>
+      <input type="number" id="newScoreInput" placeholder="Новые баллы">
+      <br><br>
+      <button class="btn-primary" onclick="changeScore()">Применить</button>
+      <button class="btn-danger" onclick="closeEditMenu()">Закрыть</button>
+    </div>
+
+    <div id="message"></div>
+
+    <script>
+      const correctPassword = 'admin'; // поменяй на свой пароль
+
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const passwordInput = document.getElementById('passwordInput');
+      const newScoreInput = document.getElementById('newScoreInput');
+
+      const passwordModal = document.getElementById('passwordModal');
+      const editMenu = document.getElementById('editMenu');
+      const messageDiv = document.getElementById('message');
+      const modalMessageDiv = document.getElementById('modalMessage');
+
+      function loadScore() {
+        const savedScore = localStorage.getItem('myScore');
+        if (savedScore !== null) {
+          scoreDisplay.textContent = savedScore;
+        } else {
+          scoreDisplay.textContent = '100';
+          localStorage.setItem('myScore', '100');
+        }
+      }
+
+      function openPasswordModal() {
+        passwordInput.value = '';
+        modalMessageDiv.textContent = '';
+        passwordModal.classList.add('visible');
+      }
+
+      function closePasswordModal() {
+        passwordModal.classList.remove('visible');
+        modalMessageDiv.textContent = '';
+      }
+
+      function checkPassword() {
+        const enteredPassword = passwordInput.value;
+
+        if (enteredPassword === correctPassword) {
+          editMenu.classList.add('visible');
+          messageDiv.textContent = 'Доступ разрешён!';
+          messageDiv.className = 'success';
+          closePasswordModal();
+        } else {
+          modalMessageDiv.textContent = 'Неверный пароль!';
+        }
+      }
+
+      function changeScore() {
+        const newScoreValue = newScoreInput.value.trim();
+
+        if (!newScoreValue) {
+          messageDiv.textContent = 'Сначала введи новые баллы!';
+          messageDiv.className = 'error';
+          return;
+        }
+
+        localStorage.setItem('myScore', newScoreValue);
+        scoreDisplay.textContent = newScoreValue;
+
+        messageDiv.textContent = 'Баллы успешно сохранены!';
+        messageDiv.className = 'success';
+        newScoreInput.value = '';
+      }
+
+      function closeEditMenu() {
+        editMenu.classList.remove('visible');
+        messageDiv.textContent = '';
+      }
+
+      loadScore();
+    </script>
+  </body>
+</html>
